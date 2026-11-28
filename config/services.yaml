@@ -18,6 +18,10 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            # Fixtures de demo: dependen de doctrine-fixtures-bundle (require-dev); solo se registran en dev/test.
+            - '../src/Infrastructure/DataFixtures/'
+            - '../src/DataFixtures/'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
@@ -46,3 +50,16 @@ when@test:
         App\Domain\Service\EmbeddingGeneratorInterface: '@App\Tests\Stub\MockOpenAiServices'
         App\Domain\Service\LlmInferenceInterface: '@App\Tests\Stub\MockOpenAiServices'
         App\Domain\Service\PdfExtractorInterface: '@App\Tests\Stub\MockPdfExtractor'
+
+when@dev:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\Infrastructure\DataFixtures\Demo\:
+            resource: '../src/Infrastructure/DataFixtures/Demo/'
+            exclude:
+                - '../src/Infrastructure/DataFixtures/Demo/DemoCatalog.php'
+                - '../src/Infrastructure/DataFixtures/Demo/DemoDietBuilder.php'
+                - '../src/Infrastructure/DataFixtures/Demo/DemoEnvironmentGuard.php'

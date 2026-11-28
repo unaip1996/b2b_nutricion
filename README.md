@@ -19,6 +19,7 @@ Corporate (B2B) clinical decision support platform for nutrition professionals. 
   - [🛠 Installation and Deployment (Local)](#-installation-and-deployment-local)
   - [💻 Usage and Endpoints](#-usage-and-endpoints)
   - [🧪 Testing and Code Quality](#-testing-and-code-quality)
+  - [🌱 Cómo sembrar datos](#-cómo-sembrar-datos)
   - [👨‍💻 Author](#-author)
 
 ---
@@ -120,6 +121,41 @@ To generate the visual code coverage report (requires Xdebug):
 ```bash
 docker exec -e XDEBUG_MODE=coverage -it nutri_php php bin/phpunit --coverage-text
 ```
+
+---
+
+## 🌱 Cómo sembrar datos
+
+Datos de demostración **100 % sintéticos** para la defensa del TFG (sin personas, guías ni papers reales). Solo funcionan en local/dev/test: los comandos **se niegan a ejecutarse con `APP_ENV=prod`**.
+
+```bash
+# 1. Dependencias de desarrollo (incluye doctrine/doctrine-fixtures-bundle y fakerphp/faker)
+docker exec -it nutri_php composer install
+
+# 2. Usuarios, pacientes, mediciones y planes dietéticos (grupo "demo")
+#    --append es OBLIGATORIO: nunca se purgan tablas. Es idempotente: se puede repetir sin duplicar.
+docker exec -it nutri_php php bin/console doctrine:fixtures:load --group=demo --append
+
+# 3. Base de conocimiento RAG sintética (NO llama a OpenAI; usa embeddings de marcador)
+docker exec -it nutri_php php bin/console app:seed:knowledge
+
+# 3b. (Opcional) Embeddings reales: muestra tokens y coste estimados y pide confirmación antes de llamar a OpenAI
+docker exec -it nutri_php php bin/console app:seed:knowledge --with-embeddings
+```
+
+> No uses `--purge-with-truncate` ni omitas `--append`: vaciaría las tablas. Los datos son deterministas (semilla fija de Faker `es_ES` y fecha ancla 2026-11-01).
+
+**Qué se crea:** 1 admin + 2 nutricionistas; 15 pacientes (celiaquía, intolerancia a la lactosa, diabetes tipo 2, hipertensión, alergia a frutos secos, dieta vegana, obesidad, bajo peso) con 3-6 mediciones cada uno; 4 planes de 7 días (celíaca, diabético, vegano y alérgica a frutos secos) creados sin IA y respetando sus restricciones; **11 pacientes sin plan** para generar uno en directo durante la demo.
+
+**Credenciales de demo** (solo para entornos locales):
+
+| Rol | Email | Contraseña |
+|---|---|---|
+| Admin | `admin.demo@demo.invalid` | `DemoAdmin#2026` |
+| Nutricionista 1 | `nutricionista1.demo@demo.invalid` | `DemoNutri#2026` |
+| Nutricionista 2 | `nutricionista2.demo@demo.invalid` | `DemoNutri#2026` |
+
+Pacientes: historias `DEMO-001` … `DEMO-015`. Sin plan: 002, 004, 006, 008-015 (p. ej. `DEMO-013`, obesidad, es buen candidato para la demo en directo). Los fragmentos RAG con embedding de marcador no aparecen en la búsqueda semántica hasta ejecutar `--with-embeddings`.
 
 ---
 

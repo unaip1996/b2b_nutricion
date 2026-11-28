@@ -10,7 +10,6 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "lucide-react": "latest",
     "recharts": "^3.10.1",
     "tailwindcss": "^4.3.1",
