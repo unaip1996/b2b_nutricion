@@ -100,7 +100,8 @@ final class DemoCatalog
 
     /**
      * Pacientes: nutricionista (0/1), restricciones de dieta (flags), alérgenos, etc.
-     * 'plan' = objetivo kcal del plan de 7 días, o null si el paciente se deja sin plan.
+     * 'plan' = objetivo kcal del plan de 7 días creado sin IA (fixtures), o null.
+     * 'ai'   = objetivo kcal para generar el plan con OpenAI (app:seed:diets); el resto queda libre para la demo.
      * Altura en cm, peso en kg (inicio → fin) a lo largo de $months meses.
      *
      * @var list<array<string,mixed>>
@@ -110,13 +111,13 @@ final class DemoCatalog
             'pathologies' => 'Enfermedad celíaca', 'allergies' => ['Gluten'], 'restrict' => [self::GLUTEN], 'goal' => 'Mantenimiento', 'plan' => 1800,
             'notes' => '[DEMO] Dieta estricta sin gluten. Evitar contaminación cruzada.'],
         ['code' => '002', 'nutri' => 0, 'gender' => 'Hombre', 'age' => 45, 'height' => 178, 'w0' => 80.0, 'w1' => 77.5, 'n' => 3, 'months' => 4,
-            'pathologies' => 'Enfermedad celíaca; intolerancia a la lactosa', 'allergies' => ['Gluten', 'Lactosa'], 'restrict' => [self::GLUTEN, self::LACTOSE], 'goal' => 'Mantenimiento', 'plan' => null,
+            'pathologies' => 'Enfermedad celíaca; intolerancia a la lactosa', 'allergies' => ['Gluten', 'Lactosa'], 'restrict' => [self::GLUTEN, self::LACTOSE], 'goal' => 'Mantenimiento', 'plan' => null, 'ai' => 2000,
             'notes' => '[DEMO] Celiaquía con intolerancia secundaria a la lactosa.'],
         ['code' => '003', 'nutri' => 0, 'gender' => 'Hombre', 'age' => 58, 'height' => 172, 'w0' => 98.0, 'w1' => 91.5, 'n' => 6, 'months' => 7,
             'pathologies' => 'Diabetes mellitus tipo 2; obesidad', 'allergies' => [], 'restrict' => [self::SUGAR], 'goal' => 'Pérdida de peso', 'plan' => 1900,
             'notes' => '[DEMO] Control glucémico; limitar alimentos de alto índice glucémico.'],
         ['code' => '004', 'nutri' => 1, 'gender' => 'Mujer', 'age' => 62, 'height' => 160, 'w0' => 76.0, 'w1' => 73.0, 'n' => 5, 'months' => 6,
-            'pathologies' => 'Diabetes mellitus tipo 2', 'allergies' => [], 'restrict' => [self::SUGAR], 'goal' => 'Control glucémico', 'plan' => null,
+            'pathologies' => 'Diabetes mellitus tipo 2', 'allergies' => [], 'restrict' => [self::SUGAR], 'goal' => 'Control glucémico', 'plan' => null, 'ai' => 1600,
             'notes' => '[DEMO] Seguimiento trimestral.'],
         ['code' => '005', 'nutri' => 1, 'gender' => 'Hombre', 'age' => 29, 'height' => 181, 'w0' => 72.0, 'w1' => 74.5, 'n' => 5, 'months' => 5,
             'pathologies' => 'Dieta vegana', 'allergies' => [], 'restrict' => [self::ANIMAL, self::LACTOSE], 'goal' => 'Ganancia muscular', 'plan' => 2300,
@@ -131,22 +132,22 @@ final class DemoCatalog
             'pathologies' => 'Alergia a frutos secos; intolerancia a la lactosa', 'allergies' => ['Frutos secos', 'Lactosa'], 'restrict' => [self::NUTS, self::LACTOSE], 'goal' => 'Mantenimiento', 'plan' => null,
             'notes' => '[DEMO] Doble restricción alimentaria.'],
         ['code' => '009', 'nutri' => 1, 'gender' => 'Mujer', 'age' => 37, 'height' => 164, 'w0' => 61.0, 'w1' => 60.5, 'n' => 3, 'months' => 4,
-            'pathologies' => 'Intolerancia a la lactosa', 'allergies' => ['Lactosa'], 'restrict' => [self::LACTOSE], 'goal' => 'Mantenimiento', 'plan' => null,
+            'pathologies' => 'Intolerancia a la lactosa', 'allergies' => ['Lactosa'], 'restrict' => [self::LACTOSE], 'goal' => 'Mantenimiento', 'plan' => null, 'ai' => 1800,
             'notes' => '[DEMO] Intolerancia a la lactosa confirmada.'],
         ['code' => '010', 'nutri' => 1, 'gender' => 'Hombre', 'age' => 52, 'height' => 180, 'w0' => 85.0, 'w1' => 83.0, 'n' => 4, 'months' => 6,
             'pathologies' => 'Intolerancia a la lactosa', 'allergies' => ['Lactosa'], 'restrict' => [self::LACTOSE], 'goal' => 'Pérdida de peso', 'plan' => null,
             'notes' => '[DEMO] Sobrepeso leve.'],
         ['code' => '011', 'nutri' => 0, 'gender' => 'Hombre', 'age' => 61, 'height' => 174, 'w0' => 88.0, 'w1' => 84.0, 'n' => 5, 'months' => 6,
-            'pathologies' => 'Hipertensión arterial', 'allergies' => [], 'restrict' => [], 'goal' => 'Reducción de sodio y peso', 'plan' => null,
+            'pathologies' => 'Hipertensión arterial', 'allergies' => [], 'restrict' => [], 'goal' => 'Reducción de sodio y peso', 'plan' => null, 'ai' => 1900,
             'notes' => '[DEMO] Dieta hiposódica recomendada.'],
         ['code' => '012', 'nutri' => 1, 'gender' => 'Mujer', 'age' => 55, 'height' => 158, 'w0' => 92.0, 'w1' => 86.5, 'n' => 6, 'months' => 8,
-            'pathologies' => 'Hipertensión arterial; obesidad', 'allergies' => [], 'restrict' => [], 'goal' => 'Pérdida de peso', 'plan' => null,
+            'pathologies' => 'Hipertensión arterial; obesidad', 'allergies' => [], 'restrict' => [], 'goal' => 'Pérdida de peso', 'plan' => null, 'ai' => 1600,
             'notes' => '[DEMO] Obesidad grado I con hipertensión.'],
         ['code' => '013', 'nutri' => 0, 'gender' => 'Hombre', 'age' => 43, 'height' => 176, 'w0' => 112.0, 'w1' => 104.0, 'n' => 6, 'months' => 7,
             'pathologies' => 'Obesidad', 'allergies' => [], 'restrict' => [], 'goal' => 'Pérdida de peso', 'plan' => null,
             'notes' => '[DEMO] Obesidad grado II.'],
         ['code' => '014', 'nutri' => 1, 'gender' => 'Mujer', 'age' => 38, 'height' => 166, 'w0' => 95.0, 'w1' => 89.0, 'n' => 5, 'months' => 6,
-            'pathologies' => 'Obesidad', 'allergies' => [], 'restrict' => [], 'goal' => 'Pérdida de peso', 'plan' => null,
+            'pathologies' => 'Obesidad', 'allergies' => [], 'restrict' => [], 'goal' => 'Pérdida de peso', 'plan' => null, 'ai' => 1700,
             'notes' => '[DEMO] Obesidad grado I.'],
         ['code' => '015', 'nutri' => 0, 'gender' => 'Mujer', 'age' => 27, 'height' => 172, 'w0' => 49.0, 'w1' => 52.5, 'n' => 5, 'months' => 5,
             'pathologies' => 'Bajo peso', 'allergies' => [], 'restrict' => [], 'goal' => 'Ganancia de peso', 'plan' => null,
@@ -167,6 +168,19 @@ final class DemoCatalog
         ['title' => 'Alimentación vegana', 'text' => '[DEMO] Texto sintético de demostración. Una dieta vegana planificada combina legumbres, cereales, tofu y frutos secos para cubrir la proteína. Se valora la suplementación de vitamina B12 bajo supervisión profesional.'],
         ['title' => 'Control del sobrepeso y la obesidad', 'text' => '[DEMO] Texto sintético de demostración. Un déficit energético moderado y sostenido, junto con actividad física, favorece una pérdida de peso gradual. Se evitan las dietas restrictivas extremas.'],
         ['title' => 'Bajo peso', 'text' => '[DEMO] Texto sintético de demostración. Ante el bajo peso se aumenta la densidad energética con grasas saludables, legumbres, cereales y snacks entre horas, con seguimiento periódico de las mediciones.'],
+    ];
+
+    /**
+     * Palabras clave para verificar a posteriori los planes generados por IA (revisión de seguridad).
+     * Se ignora el alimento si contiene alguna de las expresiones de exclusión.
+     *
+     * @var array<string,array{forbidden:list<string>,except:list<string>}>
+     */
+    public const FORBIDDEN_KEYWORDS = [
+        self::GLUTEN => ['forbidden' => ['trigo', 'avena', 'cebada', 'centeno', 'cuscús', 'cuscus', 'pan ', 'pan,', 'pasta', 'galleta', 'seitán', 'harina'], 'except' => ['sin gluten']],
+        self::LACTOSE => ['forbidden' => ['leche', 'yogur', 'yogurt', 'queso', 'nata', 'mantequilla', 'requesón', 'kéfir'], 'except' => ['sin lactosa', 'soja', 'vegetal', 'de arroz', 'de avena', 'de almendra', 'de coco']],
+        self::NUTS => ['forbidden' => ['almendra', 'nuez', 'nueces', 'avellana', 'pistacho', 'anacardo', 'cacahuete', 'frutos secos'], 'except' => []],
+        self::ANIMAL => ['forbidden' => ['pollo', 'pavo', 'ternera', 'cerdo', 'jamón', 'merluza', 'salmón', 'atún', 'huevo', 'leche', 'yogur', 'queso'], 'except' => ['soja', 'vegetal']],
     ];
 
     /** @return array<string,array{0:string,1:string,2:int,3:float,4:float,5:float,6:string,7:string,8:list<string>}> */
