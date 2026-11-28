@@ -42,7 +42,7 @@ services:
     environment:
       # Conecta el frontend con tu backend en producción
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://2.28.76.81:8000}
-    command: sh -c "npm ci && npm run build && npm start"
+    command: sh -c "rm -rf .next && npm ci && npm run build && npm start"
     depends_on:
       - php
 
