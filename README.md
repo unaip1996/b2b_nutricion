@@ -126,7 +126,7 @@ docker exec -e XDEBUG_MODE=coverage -it nutri_php php bin/phpunit --coverage-tex
 
 ## 🌱 Cómo sembrar datos
 
-Datos de demostración **100 % sintéticos** para la defensa del TFG (sin personas, guías ni papers reales). Solo funcionan en local/dev/test: los comandos **se niegan a ejecutarse con `APP_ENV=prod`**.
+Datos de demostración **100 % sintéticos** para la defensa del TFG (sin personas, guías ni papers reales). En local/dev/test funcionan directamente. En **producción se niegan a ejecutarse** salvo opt-in explícito con `ALLOW_DEMO_SEED=1` (ver más abajo).
 
 ```bash
 # 1. Dependencias de desarrollo (incluye doctrine/doctrine-fixtures-bundle y fakerphp/faker)
@@ -143,11 +143,23 @@ docker exec -it nutri_php php bin/console app:seed:knowledge
 docker exec -it nutri_php php bin/console app:seed:knowledge --with-embeddings
 ```
 
-> No uses `--purge-with-truncate` ni omitas `--append`: vaciaría las tablas. Los datos son deterministas (semilla fija de Faker `es_ES` y fecha ancla 2026-11-01).
+> **Nunca omitas `--append`** ni uses `--purge-with-truncate`: sin `--append`, Doctrine **vacía las tablas** antes de cargar. Los datos son deterministas (semilla fija de Faker `es_ES` y fecha ancla 2026-11-01).
 
 **Qué se crea:** 1 admin + 2 nutricionistas; 15 pacientes (celiaquía, intolerancia a la lactosa, diabetes tipo 2, hipertensión, alergia a frutos secos, dieta vegana, obesidad, bajo peso) con 3-6 mediciones cada uno; 4 planes de 7 días (celíaca, diabético, vegano y alérgica a frutos secos) creados sin IA y respetando sus restricciones; **11 pacientes sin plan** para generar uno en directo durante la demo.
 
-**Credenciales de demo** (solo para entornos locales):
+### Sembrar en producción (opt-in explícito)
+
+Requiere que las dependencias de desarrollo estén instaladas (`composer install` sin `--no-dev`). Los datos llevan prefijo `DEMO-`/`[DEMO]` y emails `@demo.invalid`, pero **se añaden a la misma base de datos que los datos reales**: hazlo solo en una instalación de demo.
+
+```bash
+docker exec -it nutri_php composer install
+docker exec -it -e ALLOW_DEMO_SEED=1 nutri_php php bin/console doctrine:fixtures:load --group=demo --append --no-interaction
+docker exec -it -e ALLOW_DEMO_SEED=1 nutri_php php bin/console app:seed:knowledge
+# Opcional (gasta tokens de OpenAI; muestra coste y pide confirmación):
+docker exec -it -e ALLOW_DEMO_SEED=1 nutri_php php bin/console app:seed:knowledge --with-embeddings
+```
+
+**Credenciales de demo** (cámbialas o elimina estos usuarios después de la defensa si el servidor es público):
 
 | Rol | Email | Contraseña |
 |---|---|---|

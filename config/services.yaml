@@ -6,6 +6,9 @@
 
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+imports:
+    - { resource: services_demo.php }
+
 parameters:
 
 services:
@@ -50,16 +53,3 @@ when@test:
         App\Domain\Service\EmbeddingGeneratorInterface: '@App\Tests\Stub\MockOpenAiServices'
         App\Domain\Service\LlmInferenceInterface: '@App\Tests\Stub\MockOpenAiServices'
         App\Domain\Service\PdfExtractorInterface: '@App\Tests\Stub\MockPdfExtractor'
-
-when@dev:
-    services:
-        _defaults:
-            autowire: true
-            autoconfigure: true
-
-        App\Infrastructure\DataFixtures\Demo\:
-            resource: '../src/Infrastructure/DataFixtures/Demo/'
-            exclude:
-                - '../src/Infrastructure/DataFixtures/Demo/DemoCatalog.php'
-                - '../src/Infrastructure/DataFixtures/Demo/DemoDietBuilder.php'
-                - '../src/Infrastructure/DataFixtures/Demo/DemoEnvironmentGuard.php'
